@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>群聯 ECB Delta 避險互動教室 — 以 8299 八億美元零息可轉債為例</title>
+<style>
+  :root{
+    --bg:#101218; --panel:#181b23; --panel2:#1f232e; --line:#2a2f3d;
+    --ink:#e9eaee; --muted:#9aa1b2;
+    --blue:#58C4DD; --yellow:#F4D345; --green:#83C167; --red:#FC6255;
+    --purple:#B08CC9; --orange:#F0A35E;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+    line-height:1.75; font-size:16px;
+  }
+  .wrap{max-width:1080px; margin:0 auto; padding:0 20px 80px;}
+  header.hero{
+    padding:72px 20px 40px; text-align:center;
+    background:radial-gradient(ellipse 80% 60% at 50% -10%, rgba(88,196,221,.14), transparent 60%);
+  }
+  .hero h1{font-size:clamp(26px,4vw,40px); margin:0 0 10px; letter-spacing:.5px;}
+  .hero h1 .accent{color:var(--blue);}
+  .hero p.sub{color:var(--muted); max-width:760px; margin:0 auto; font-size:17px;}
+  .badges{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:22px;}
+  .badge{
+    background:var(--panel); border:1px solid var(--line); border-radius:999px;
+    padding:6px 16px; font-size:13.5px; color:var(--muted);
+  }
+  .badge b{color:var(--ink); font-weight:600;}
+  nav.toc{
+    display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:28px auto 0; max-width:900px;
+  }
+  nav.toc a{
+    color:var(--blue); text-decoration:none; border:1px solid var(--line);
+    border-radius:8px; padding:5px 12px; font-size:14px; background:var(--panel);
+  }
+  nav.toc a:hover{border-color:var(--blue);}
+  section{margin-top:64px;}
+  h2{
+    font-size:25px; margin:0 0 6px; display:flex; align-items:baseline; gap:12px;
+  }
+  h2 .no{color:var(--yellow); font-family:Georgia,serif; font-style:italic; font-size:21px;}
+  .lede{color:var(--muted); margin:0 0 20px; max-width:860px;}
+  .card{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px;
+  }
+  .grid{display:grid; gap:14px;}
+  .grid.c3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));}
+  .grid.c4{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));}
+  .fact{background:var(--panel2); border:1px solid var(--line); border-radius:12px; padding:14px 16px;}
+  .fact .k{font-size:12.5px; color:var(--muted); letter-spacing:.4px;}
+  .fact .v{font-size:19px; font-weight:650; margin-top:2px;}
+  .fact .v small{font-size:12.5px; color:var(--muted); font-weight:400;}
+  .c-blue{color:var(--blue);} .c-yellow{color:var(--yellow);} .c-green{color:var(--green);}
+  .c-red{color:var(--red);} .c-purple{color:var(--purple);} .c-orange{color:var(--orange);}
+  canvas{width:100%; display:block; border-radius:10px; background:#0c0e13; border:1px solid var(--line); touch-action:none;}
+  .controls{display:grid; gap:14px 22px; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); margin:16px 0 6px;}
+  .ctl label{display:flex; justify-content:space-between; font-size:13.5px; color:var(--muted); margin-bottom:2px;}
+  .ctl label output{color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums;}
+  input[type=range]{
+    -webkit-appearance:none; width:100%; height:4px; border-radius:2px; background:var(--line); outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:16px; height:16px; border-radius:50%;
+    background:var(--blue); border:2.5px solid #0c0e13; cursor:pointer;
+  }
+  input[type=range].yellow::-webkit-slider-thumb{background:var(--yellow);}
+  input[type=range].green::-webkit-slider-thumb{background:var(--green);}
+  input[type=range].red::-webkit-slider-thumb{background:var(--red);}
+  input[type=range].purple::-webkit-slider-thumb{background:var(--purple);}
+  .readouts{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;}
+  .ro{
+    background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+    padding:8px 14px; font-size:13.5px; color:var(--muted);
+  }
+  .ro b{display:block; font-size:17px; color:var(--ink); font-variant-numeric:tabular-nums;}
+  .note{
+    border-left:3px solid var(--yellow); background:rgba(244,211,69,.06);
+    padding:12px 16px; border-radius:0 10px 10px 0; font-size:14.5px; color:#d7d9de; margin-top:18px;
+  }
+  .note.blue{border-color:var(--blue); background:rgba(88,196,221,.06);}
+  .note.red{border-color:var(--red); background:rgba(252,98,85,.06);}
+  .formula{
+    text-align:center; font-family:Georgia,"Times New Roman",serif; font-size:19px;
+    background:var(--panel2); border:1px solid var(--line); border-radius:10px;
+    padding:14px; margin:16px 0;
+  }
+  .formula i{font-style:italic;}
+  button.btn{
+    background:var(--blue); color:#0c0e13; font-weight:700; border:none; border-radius:9px;
+    padding:9px 20px; font-size:15px; cursor:pointer; font-family:inherit;
+  }
+  button.btn:hover{filter:brightness(1.1);}
+  button.btn.ghost{background:var(--panel2); color:var(--ink); border:1px solid var(--line);}
+  select{
+    background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:9px;
+    padding:9px 12px; font-size:15px; font-family:inherit; width:100%;
+  }
+  table.tbl{width:100%; border-collapse:collapse; font-size:14.5px; margin-top:8px;}
+  table.tbl th, table.tbl td{
+    text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums;
+  }
+  table.tbl th{color:var(--muted); font-weight:600; font-size:13px; letter-spacing:.3px;}
+  .timeline{list-style:none; padding:0; margin:14px 0 0; position:relative;}
+  .timeline:before{content:""; position:absolute; left:7px; top:6px; bottom:6px; width:2px; background:var(--line);}
+  .timeline li{padding:0 0 18px 30px; position:relative;}
+  .timeline li:before{
+    content:""; position:absolute; left:0; top:7px; width:12px; height:12px; border-radius:50%;
+    background:var(--blue); border:2px solid #0c0e13;
+  }
+  .timeline li.red:before{background:var(--red);} .timeline li.yellow:before{background:var(--yellow);}
+  .timeline li.green:before{background:var(--green);}
+  .timeline .d{color:var(--yellow); font-weight:700; font-size:14px;}
+  .legend{display:flex; flex-wrap:wrap; gap:16px; font-size:13.5px; color:var(--muted); margin:10px 2px 0;}
+  .legend span:before{content:"—"; font-weight:900; margin-right:6px;}
+  .lg-blue:before{color:var(--blue);} .lg-yellow:before{color:var(--yellow);}
+  .lg-green:before{color:var(--green);} .lg-red:before{color:var(--red);} .lg-grey:before{color:#666;}
+  .lg-purple:before{color:var(--purple);}
+  .greekbars{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:14px;}
+  .gb{background:var(--panel2); border:1px solid var(--line); border-radius:10px; padding:10px 12px;}
+  .gb .gk{font-size:13px; color:var(--muted);}
+  .gb .gv{font-size:18px; font-weight:700; font-variant-numeric:tabular-nums;}
+  .gb .bar{height:5px; background:var(--line); border-radius:3px; margin-top:7px; position:relative; overflow:visible;}
+  .gb .bar i{position:absolute; top:0; height:5px; border-radius:3px;}
+  footer{margin-top:70px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:24px;}
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  @media(max-width:820px){.two{grid-template-columns:1fr;}}
+  .pill-eq{display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap; margin:18px 0;}
+  .pill-eq .box{border-radius:12px; padding:16px 22px; text-align:center; font-weight:650; border:1.5px solid;}
+  .pill-eq .op{font-size:26px; color:var(--muted); font-weight:300;}
+  .hint{font-size:13px; color:var(--muted); margin-top:8px;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <h1>一張<span class="accent">零息、負殖利率</span>的債券，為什麼被法人搶購？</h1>
+  <p class="sub">以群聯電子（8299）2026 年 5 月發行的 8 億美元零息海外可轉換公司債（ECB）為實例，
+  用互動圖表理解 <b>Delta 避險</b>、<b>Gamma Trading</b> 與各種希臘字母交易策略的損益型態。
+  風格致敬 3Blue1Brown：先建立直覺，再看數字。</p>
+  <div class="badges">
+    <div class="badge">標的 <b>PHIELE 0 05/26/2031 REGS</b></div>
+    <div class="badge">規模 <b>USD 800M</b></div>
+    <div class="badge">票息 <b>0%</b> ／ 殖利率 <b>−0.25%</b></div>
+    <div class="badge">轉換價 <b>NT$3,418.75</b>（溢價 25%）</div>
+    <div class="badge">OVCV Delta <b>68.3%</b></div>
+    <div class="badge">便宜度 <b>≈9.5%</b></div>
+  </div>
+  <nav class="toc">
+    <a href="#s1">① 案例速覽</a>
+    <a href="#s2">② 可轉債解剖</a>
+    <a href="#s3">③ Delta 避險工作台</a>
+    <a href="#s4">④ Gamma 模擬器</a>
+    <a href="#s5">⑤ 策略實驗室</a>
+    <a href="#s6">⑥ 5/19 事件還原</a>
+  </nav>
+</header>
+
+<div class="wrap">
+
+<!-- ============ 1. 案例速覽 ============ -->
+<section id="s1">
+  <h2><span class="no">§1</span>案例速覽：發行條款與 Bloomberg OVCV 快照</h2>
+  <p class="lede">2026/5/18–19 群聯完成定價的首檔海外無擔保 ECB，分 A、B 兩券各 4 億美元，
+  新加坡交易所掛牌，摩根大通獨家主辦。以下為 A 券（新台幣連結、美元交割）條款與定價當時的 OVCV 關鍵數字。</p>
+  <div class="grid c4">
+    <div class="fact"><div class="k">發行總額</div><div class="v c-blue">USD 800M <small>A/B 券各 4 億</small></div></div>
+    <div class="fact"><div class="k">期限</div><div class="v">5 年 <small>2026/5/26 → 2031/5/26</small></div></div>
+    <div class="fact"><div class="k">票面利率 / 到期殖利率</div><div class="v c-yellow">0% / −0.25%</div></div>
+    <div class="fact"><div class="k">A 券初始轉換價</div><div class="v">NT$3,418.75 <small>溢價 25%（5/18 收 2,735）</small></div></div>
+    <div class="fact"><div class="k">固定匯率</div><div class="v">31.635 <small>USD/TWD（Anchor FX 31.638）</small></div></div>
+    <div class="fact"><div class="k">債券市價（RL OFFR）</div><div class="v">≈101.275 <small>買賣 101.012 / 101.539</small></div></div>
+    <div class="fact"><div class="k">Parity 轉換價值</div><div class="v c-green">69.02 <small>= 2,360 ÷ 3,418.75 × 100</small></div></div>
+    <div class="fact"><div class="k">轉換溢價</div><div class="v">47.11% <small>市價 101.5 vs Parity 69</small></div></div>
+    <div class="fact"><div class="k">Delta（Trade）</div><div class="v c-blue">68.31%</div></div>
+    <div class="fact"><div class="k">Gamma / Vega</div><div class="v">0.29 / 0.37</div></div>
+    <div class="fact"><div class="k">Cheapness 便宜度</div><div class="v c-yellow">≈9.56% <small>模型價 112.27 vs 市價 101.5</small></div></div>
+    <div class="fact"><div class="k">賣回權 / 發行人贖回</div><div class="v" style="font-size:14px;">A 券滿 2 年可賣回<small>；股價達轉換價 130% 可被贖回</small></div></div>
+  </div>
+  <div class="note">
+    <b>破題的關鍵問題：</b>投資人買零息、甚至殖利率 −0.25%（倒貼利息）的債券，買的當然不是利息——
+    買的是藏在債券裡的<b>那個選擇權</b>：便宜度（Cheapness）、Gamma 與 Vega。整個案例的主軸，就是把這句話變成可以「動手玩」的直覺。
+  </div>
+</section>
+
+<!-- ============ 2. 可轉債解剖 ============ -->
+<section id="s2">
+  <h2><span class="no">§2</span>可轉債解剖：債底 + 選擇權，Delta 就是切線斜率</h2>
+  <p class="lede">可轉債 = 一張普通債券（債底）+ 一個買進公司股票的買權（轉換權）。
+  拖曳下圖或調整拉桿，看 <span class="c-blue">CB 理論價值曲線</span> 如何貼在
+  <span class="c-green">轉換價值（Parity）</span> 與 <span style="color:#888;">債底</span> 之上，
+  而 <span class="c-yellow">Delta 正是曲線在目前股價的切線斜率</span>。</p>
+
+  <div class="pill-eq">
+    <div class="box" style="border-color:var(--blue); color:var(--blue);">可轉換公司債<br><small style="color:var(--muted); font-weight:400;">市價 ≈ 101.5</small></div>
+    <div class="op">=</div>
+    <div class="box" style="border-color:#777; color:#bbb;">純債券（債底）<br><small style="color:var(--muted); font-weight:400;">折現的本金保護</small></div>
+    <div class="op">+</div>
+    <div class="box" style="border-color:var(--yellow); color:var(--yellow);">股票買權（轉換權）<br><small style="color:var(--muted); font-weight:400;">履約價 = 轉換價 3,418.75</small></div>
+  </div>
+
+  <div class="card">
+    <div class="controls">
+      <div class="ctl"><label>股價 S（可直接在圖上拖曳）<output id="o-s2-S">2,360</output></label>
+        <input type="range" id="s2-S" min="800" max="6000" step="10" value="2360"></div>
+      <div class="ctl"><label>隱含波動率 σ<output id="o-s2-vol">60%</output></label>
+        <input type="range" id="s2-vol" class="yellow" min="10" max="100" step="1" value="60"></div>
+      <div class="ctl"><label>剩餘年限 T<output id="o-s2-T">5.0 年</output></label>
+        <input type="range" id="s2-T" class="green" min="0.1" max="5" step="0.1" value="5"></div>
+      <div class="ctl"><label>無風險利率 r<output id="o-s2-r">1.5%</output></label>
+        <input type="range" id="s2-r" min="0" max="5" step="0.1" value="1.5"></div>
+      <div class="ctl"><label>信用利差（影響債底）<output id="o-s2-cs">2.3%</output></label>
+        <input type="range" id="s2-cs" class="red" min="0" max="6" step="0.1" value="2.3"></div>
+    </div>
+    <canvas id="cv-cb" height="380"></canvas>
+    <div class="legend">
+      <span class="lg-blue">CB 理論價值</span><span class="lg-green">Parity 轉換價值</span>
+      <span class="lg-grey">債底（Bond Floor）</span><span class="lg-yellow">Delta 切線</span>
+      <span class="lg-red">市價 101.5（便宜度的來源）</span>
+    </div>
+    <canvas id="cv-delta" height="190" style="margin-top:14px;"></canvas>
+    <div class="legend"><span class="lg-blue">Delta 曲線（隨股價變動）</span><span class="lg-yellow">OVCV 情境點：−25% → 58.6%、基準 → 67.2%、+25% → 72.2%</span></div>
+    <div class="readouts">
+      <div class="ro">Parity<b id="ro-parity">—</b></div>
+      <div class="ro">CB 理論價<b id="ro-cb" class="c-blue">—</b></div>
+      <div class="ro">債底<b id="ro-floor">—</b></div>
+      <div class="ro">Delta<b id="ro-delta" class="c-yellow">—</b></div>
+      <div class="ro">Gamma（每 1% 股價）<b id="ro-gamma">—</b></div>
+      <div class="ro">Vega（每 1 vol 點）<b id="ro-vega">—</b></div>
+      <div class="ro">Theta（每日）<b id="ro-theta">—</b></div>
+      <div class="ro">對市價 101.5 的便宜度<b id="ro-cheap" class="c-green">—</b></div>
+    </div>
+    <div class="note blue">
+      <b>三個區域的直覺：</b>股價遠低於轉換價 → CB 像純債券，Delta 趨近 0（左側曲線變平）；
+      股價遠高於轉換價 → CB 像股票，Delta 趨近 100%（右側曲線貼住 Parity）；
+      中間的「混合區」正是群聯這檔的位置（Parity 69、Delta 68%）——<b>曲線彎得最厲害的地方，也就是 Gamma 最大的地方</b>。
+      預設參數已校準至 OVCV：σ=60%、利差 2.3% 時，S=2,360 的模型 Delta ≈ 68%、理論價 ≈ 112（vs 市價 101.5 → 便宜約 9–10%）。
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. Delta 避險工作台 ============ -->
+<section id="s3">
+  <h2><span class="no">§3</span>Delta 避險工作台：為什麼買債券的人要放空股票？</h2>
+  <p class="lede">套利者買進 CB（隱含看多股票），但他不想賭方向——於是放空 Delta 比例的現股，把方向風險「歸零」。
+  剩下的，是一條<b>開口向上的微笑曲線</b>：漲也賺、跌也賺一點點，這就是正 Gamma（凸性）。</p>
+
+  <div class="formula">避險股數 = Δ × <i>面額</i> × FX ÷ 轉換價　＝　0.683 × 100M × 31.635 ÷ 3,418.75 ≈ <b class="c-red">63.2 萬股</b>（OVCV Nuke/Hedge 顯示 632）</div>
+
+  <div class="card">
+    <div class="controls">
+      <div class="ctl"><label>持有面額（USD）<output id="o-s3-face">100M</output></label>
+        <input type="range" id="s3-face" min="10" max="800" step="10" value="100"></div>
+      <div class="ctl"><label>避險後股價移動到<output id="o-s3-S">2,360</output></label>
+        <input type="range" id="s3-S" class="yellow" min="1400" max="3600" step="10" value="2360"></div>
+      <div class="ctl"><label>隱含波動率 σ<output id="o-s3-vol">60%</output></label>
+        <input type="range" id="s3-vol" class="purple" min="10" max="100" step="1" value="60"></div>
+    </div>
+    <canvas id="cv-hedge" height="360"></canvas>
+    <div class="legend">
+      <span class="lg-blue">只買 CB（未避險）</span><span class="lg-red">只放空現股</span>
+      <span class="lg-green">CB + 放空 Δ 股 = Delta 中性組合</span>
+    </div>
+    <div class="readouts">
+      <div class="ro">進場股價（5/19 前後參考）<b>NT$2,360</b></div>
+      <div class="ro">應放空股數<b id="ro-shares" class="c-red">—</b></div>
+      <div class="ro">折合台股「張」數<b id="ro-lots" class="c-red">—</b></div>
+      <div class="ro">放空市值<b id="ro-shortval">—</b></div>
+      <div class="ro">移動後組合損益<b id="ro-pnl" class="c-green">—</b></div>
+    </div>
+    <div class="note red">
+      <b>把面額拉到 800M（全額發行）看看：</b>需要放空約 <b>5,000 張</b>等級的現股——而 ECB 發行前，
+      8299 的借券賣出餘額僅約 4,000–5,300 張。8 億美元、Delta 68% 的集中避險賣壓，正是
+      5/19 爆量跌停（盤中委賣 368,000 張、收 2,465、−9.88%）的主要技術性推手之一。基本面沒有變壞——5 月營收還年增 301%。
+    </div>
+    <div class="note blue">
+      <b>注意綠色曲線：</b>它在進場點附近幾乎是平的（Delta 已歸零），但兩端微微上翹——
+      無論大漲或大跌，組合都小賺。這個「彎度」就是 <b>Gamma</b>。
+      但天下沒有白吃的午餐：時間每過一天，選擇權折耗 <b>Theta</b>，加上融資成本 0.5%、借券費 0.5%、
+      還要賠付 6/30 每股 17 元的現金股利給出借方——這就是下一節要算的帳。
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. Gamma 模擬器 ============ -->
+<section id="s4">
+  <h2><span class="no">§4</span>Gamma Trading 模擬器：波動率的「高出低進」收割機</h2>
+  <p class="lede">Delta 中性不是做一次就結束：股價漲 → Delta 變大 → 加空；股價跌 → Delta 變小 → 回補。
+  每次再平衡都是「高賣低買」。每日損益約等於
+  <b>½ × Gamma × (實際波動)² − Theta 折耗</b>——
+  所以只要<b class="c-green">實際波動率 &gt; 你買進時付的隱含波動率</b>，這台機器就印鈔；反之就漏錢。自己跑幾次看看。</p>
+
+  <div class="card">
+    <div class="controls">
+      <div class="ctl"><label>市場實際波動率（驅動股價路徑）<output id="o-s4-rv">75%</output></label>
+        <input type="range" id="s4-rv" class="green" min="10" max="120" step="5" value="75"></div>
+      <div class="ctl"><label>定價隱含波動率（你付的成本）<output id="o-s4-iv">60%</output></label>
+        <input type="range" id="s4-iv" class="yellow" min="10" max="120" step="5" value="60"></div>
+      <div class="ctl"><label>模擬天數<output id="o-s4-days">120 天</output></label>
+        <input type="range" id="s4-days" min="30" max="250" step="10" value="120"></div>
+      <div class="ctl" style="display:flex; align-items:flex-end; gap:10px;">
+        <button class="btn" id="s4-run">🎲 重新模擬一條路徑</button>
+        <button class="btn ghost" id="s4-run20">跑 20 次取平均</button>
+      </div>
+    </div>
+    <canvas id="cv-sim-path" height="230"></canvas>
+    <div class="legend"><span class="lg-blue">模擬股價路徑（起點 2,360）</span><span class="lg-grey">轉換價 3,418.75</span></div>
+    <canvas id="cv-sim-pnl" height="230" style="margin-top:14px;"></canvas>
+    <div class="legend"><span class="lg-green">每日再平衡的累積避險損益（points of par）</span><span class="lg-grey">零線</span></div>
+    <div class="readouts">
+      <div class="ro">本次路徑實現波動率<b id="ro-sim-rv">—</b></div>
+      <div class="ro">累積 Gamma 損益<b id="ro-sim-pnl">—</b></div>
+      <div class="ro">判定<b id="ro-sim-verdict">—</b></div>
+    </div>
+    <div class="note">
+      <b>和本案的連結：</b>套利者用 σ≈60% 的隱含波動率買進這檔 CB（而且還打了 9.5% 折扣）。
+      群聯這種 EPS 單季年增 1,230%、一個月內從漲停鎖死到跌停的股票，實際波動率很容易超過 60%——
+      這正是「便宜的多波動率（cheap long volatility）」的意思。試試把實際波動率拉到 40% 以下，看機器怎麼開始漏錢。
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. 策略實驗室 ============ -->
+<section id="s5">
+  <h2><span class="no">§5</span>希臘字母策略實驗室：拉動市價，看損益型態變形</h2>
+  <p class="lede">每一種期權策略，本質上都是在「買或賣」某幾個希臘字母。
+  選一個策略，拖動股價、波動率與剩餘天期，比較 <span class="c-yellow">到期損益（折線）</span> 與
+  <span class="c-blue">今日理論價值（平滑曲線）</span>——兩條線之間的差距，就是時間價值與波動率的世界。</p>
+
+  <div class="card">
+    <div class="two">
+      <div>
+        <label style="font-size:13.5px;color:var(--muted);">策略選擇</label>
+        <select id="s5-strat"></select>
+        <p id="s5-desc" class="hint" style="min-height:66px;"></p>
+        <div class="greekbars">
+          <div class="gb"><div class="gk">Delta Δ <span style="float:right">方向</span></div><div class="gv c-blue" id="g-delta">—</div><div class="bar"><i id="gb-delta" style="background:var(--blue);"></i></div></div>
+          <div class="gb"><div class="gk">Gamma Γ <span style="float:right">凸性</span></div><div class="gv c-green" id="g-gamma">—</div><div class="bar"><i id="gb-gamma" style="background:var(--green);"></i></div></div>
+          <div class="gb"><div class="gk">Vega ν <span style="float:right">波動率</span></div><div class="gv c-purple" id="g-vega">—</div><div class="bar"><i id="gb-vega" style="background:var(--purple);"></i></div></div>
+          <div class="gb"><div class="gk">Theta Θ <span style="float:right">每日時間折耗</span></div><div class="gv c-red" id="g-theta">—</div><div class="bar"><i id="gb-theta" style="background:var(--red);"></i></div></div>
+        </div>
+      </div>
+      <div>
+        <div class="controls" style="grid-template-columns:1fr;">
+          <div class="ctl"><label>目前股價 S<output id="o-s5-S">2,360</output></label>
+            <input type="range" id="s5-S" min="1200" max="3800" step="10" value="2360"></div>
+          <div class="ctl"><label>履約價 K（中心）<output id="o-s5-K">2,400</output></label>
+            <input type="range" id="s5-K" class="yellow" min="1400" max="3600" step="50" value="2400"></div>
+          <div class="ctl"><label>隱含波動率 σ<output id="o-s5-vol">60%</output></label>
+            <input type="range" id="s5-vol" class="purple" min="10" max="120" step="1" value="60"></div>
+          <div class="ctl"><label>剩餘天數<output id="o-s5-T">90 天</output></label>
+            <input type="range" id="s5-T" class="green" min="1" max="365" step="1" value="90"></div>
+        </div>
+      </div>
+    </div>
+    <canvas id="cv-strat" height="380" style="margin-top:10px;"></canvas>
+    <div class="legend">
+      <span class="lg-yellow">到期損益</span><span class="lg-blue">今日理論價值（含時間價值）</span>
+      <span class="lg-grey">損益兩平 / 零線</span><span class="lg-red">目前股價</span>
+    </div>
+    <div class="readouts">
+      <div class="ro">建倉淨權利金<b id="ro-s5-prem">—</b></div>
+      <div class="ro">目前股價下的部位損益<b id="ro-s5-pnl">—</b></div>
+      <div class="ro">最大獲利 / 最大損失（圖內範圍）<b id="ro-s5-maxmin">—</b></div>
+    </div>
+    <div class="note blue" id="s5-note">
+      <b>讀圖訣竅：</b>藍線在黃線「上方」的部分，就是還沒燒完的時間價值——Theta 每天把藍線往黃線拉。
+      凡是藍線彎得比較「開口向上」的策略（買方），Gamma 為正、Theta 為負：用時間換波動。
+      開口向下（賣方）則相反：收時間財，但賭波動不要來。
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. 事件還原 ============ -->
+<section id="s6">
+  <h2><span class="no">§6</span>5/19 事件還原與套利者的損益帳本</h2>
+  <div class="two">
+    <div class="card">
+      <h3 style="margin-top:0; font-size:18px;">事件時間軸（2026）</h3>
+      <ul class="timeline">
+        <li class="green"><span class="d">5/8</span>　法說會：Q1 營收 409.7 億（+196% YoY）、EPS 68.8 元，超出市場預估逾 80%</li>
+        <li class="green"><span class="d">5/11</span>　法說行情漲停鎖死 <b>2,670</b> 元，創歷史新高</li>
+        <li class="yellow"><span class="d">5/18</span>　ECB 定價日，收盤 <b>2,735</b> 元；轉換價 3,418.75（+25%）</li>
+        <li class="red"><span class="d">5/19</span>　ECB 見報，<b>爆量跌停 2,465（−9.88%）</b>，盤中委賣 368,000 張——套利者建立 Delta 避險空單＋希捷/美光利空＋外資賣超 632 億疊加</li>
+        <li><span class="d">6/4</span>　公告 5 月營收 228.3 億，<b>年增 301%</b>，創單月新高（基本面未變壞）</li>
+        <li><span class="d">6/8</span>　收 <b>2,250</b> 元，連 4 跌；OVCV 參考價 2,360 落在此區間</li>
+        <li class="yellow"><span class="d">6/30</span>　預定除息日：現金股利 <b>17 元</b>——放空避險方須賠付，是負 carry 的重要來源</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0; font-size:18px;">套利者的帳本（OVCV Cash Flow，Horizon 2027/6/9）</h3>
+      <table class="tbl">
+        <tr><th>收入端（賺什麼）</th><th>金額 / 參數</th></tr>
+        <tr><td class="c-green">便宜度收斂</td><td>≈9.5 點（模型 112.27 vs 市價 101.5）</td></tr>
+        <tr><td class="c-green">Gamma 收益（動態再平衡）</td><td>波動越大越多，約每 1% 股價變動再平衡一次</td></tr>
+        <tr><td class="c-green">Vega（隱含波動率回升）</td><td>Vega ≈ 0.37 / vol 點</td></tr>
+        <tr><th style="padding-top:16px;">成本端（付什麼）</th><th></th></tr>
+        <tr><td class="c-red">融資成本（Finance 0.5%）</td><td>−507,695</td></tr>
+        <tr><td class="c-red">放空賠付股利（17 元/股）</td><td>−497,913</td></tr>
+        <tr><td class="c-red">借券費（Premium Rate 0.5%）＋ Theta</td><td>每日折耗很小（0.001–0.008）但累積</td></tr>
+        <tr><th style="padding-top:16px;">資金與兩平</th><th></th></tr>
+        <tr><td>所需資金 Capital Required</td><td>16.589M（Target ROC 15%）</td></tr>
+        <tr><td>損益兩平 B/E Parity / Par</td><td>185.437 / 72.159</td></tr>
+        <tr><td>總現金流出 Total Outflow</td><td>≈ −1.006M</td></tr>
+      </table>
+      <div class="note red" style="margin-top:14px;">
+        <b>給家族辦公室的提醒：</b>可轉債套利看似「中性」，但 2008 年式的信用利差走闊＋流動性枯竭會讓多空兩邊同時受傷。
+        本案 carry 為負，報酬高度依賴波動率與便宜度收斂——是需要精算的法人交易，非散戶可輕易複製。
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><b>教學用途聲明：</b>本頁為互動教學案例，非投資建議。發行條款引自公開資訊觀測站重大訊息與媒體報導（太報、經濟日報、鉅亨網、TechNews 等）；
+  OVCV 數字（Delta 68.3%、Cheapness 9.56%、Gamma 0.29、Vega 0.37、Cash Flow 等）以 Bloomberg 截圖為事實錨點。
+  圖中模型為教學簡化版（Black–Scholes + 債底折現，未含賣回權/贖回權的精確處理），參數已校準至 OVCV 的 Delta 與便宜度量級。
+  視覺風格致敬 <a href="https://www.youtube.com/@3blue1brown" style="color:var(--blue);">3Blue1Brown</a>。資料截至 2026/6/9。</p>
+</footer>
+</div>
+
+<script>
+/* ================= 數學工具 ================= */
+function erf(x){
+  const s = x<0 ? -1 : 1; x = Math.abs(x);
+  const t = 1/(1+0.3275911*x);
+  const y = 1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);
+  return s*y;
+}
+const ncdf = x => 0.5*(1+erf(x/Math.SQRT2));
+const npdf = x => Math.exp(-x*x/2)/Math.sqrt(2*Math.PI);
+
+function bs(S,K,r,sig,T,cp){ // cp: +1 call, -1 put
+  if(T<=1e-9 || sig<=1e-9){
+    const intr = Math.max(cp*(S-K),0);
+    return {price:intr, delta:(cp*(S-K)>0?cp:0), gamma:0, vega:0, theta:0};
+  }
+  const sq = sig*Math.sqrt(T);
+  const d1 = (Math.log(S/K)+(r+sig*sig/2)*T)/sq, d2 = d1-sq;
+  const price = cp*(S*ncdf(cp*d1) - K*Math.exp(-r*T)*ncdf(cp*d2));
+  const delta = cp*ncdf(cp*d1);
+  const gamma = npdf(d1)/(S*sq);
+  const vega = S*npdf(d1)*Math.sqrt(T)/100;           // 每 1 vol 點
+  const theta = (-S*npdf(d1)*sig/(2*Math.sqrt(T)) - cp*r*K*Math.exp(-r*T)*ncdf(cp*d2))/365; // 每日
+  return {price,delta,gamma,vega,theta};
+}
+
+const KCONV = 3418.75, RATIO = 100/KCONV, FX = 31.635, MKT = 101.5;
+
+function cbModel(S, sig, T, r, cs){ // per 100 par
+  const floor = 100*Math.exp(-(r+cs)*T);
+  const o = bs(S, KCONV, r, sig, T, +1);
+  return {
+    price: floor + RATIO*o.price,
+    floor, parity: S*RATIO,
+    delta: o.delta,                       // OVCV 顯示口徑 ≈ N(d1)
+    gammaPct: RATIO*o.gamma*S*S*0.01,     // 股價變動 1% 時 Delta 價值變化 → 點數
+    vega: RATIO*o.vega,
+    theta: RATIO*o.theta
+  };
+}
+
+/* ================= 繪圖工具 ================= */
+function setupCanvas(cv){
+  const dpr = window.devicePixelRatio||1;
+  if(!cv.dataset.h) cv.dataset.h = cv.getAttribute('height');
+  const w = cv.clientWidth, h = parseInt(cv.dataset.h);
+  cv.width = w*dpr; cv.height = h*dpr;
+  cv.style.height = h+'px';
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx,w,h};
+}
+class Plot{
+  constructor(cv, pad){ this.cv=cv; this.pad=pad||{l:58,r:16,t:14,b:30}; }
+  begin(x0,x1,y0,y1){
+    const {ctx,w,h} = setupCanvas(this.cv);
+    this.ctx=ctx; this.w=w; this.h=h;
+    this.x0=x0; this.x1=x1; this.y0=y0; this.y1=y1;
+    ctx.fillStyle='#0c0e13'; ctx.fillRect(0,0,w,h);
+    return this;
+  }
+  X(x){ return this.pad.l + (x-this.x0)/(this.x1-this.x0)*(this.w-this.pad.l-this.pad.r); }
+  Y(y){ return this.h-this.pad.b - (y-this.y0)/(this.y1-this.y0)*(this.h-this.pad.t-this.pad.b); }
+  invX(px){ return this.x0 + (px-this.pad.l)/(this.w-this.pad.l-this.pad.r)*(this.x1-this.x0); }
+  grid(xt, yt, xf, yf){
+    const c=this.ctx;
+    c.strokeStyle='rgba(255,255,255,.06)'; c.lineWidth=1;
+    c.fillStyle='#7d8494'; c.font='11.5px -apple-system,sans-serif';
+    xt.forEach(x=>{ const px=this.X(x);
+      c.beginPath(); c.moveTo(px,this.pad.t); c.lineTo(px,this.h-this.pad.b); c.stroke();
+      c.textAlign='center'; c.fillText(xf?xf(x):x, px, this.h-this.pad.b+18);
+    });
+    yt.forEach(y=>{ const py=this.Y(y);
+      c.beginPath(); c.moveTo(this.pad.l,py); c.lineTo(this.w-this.pad.r,py); c.stroke();
+      c.textAlign='right'; c.fillText(yf?yf(y):y, this.pad.l-8, py+4);
+    });
+    return this;
+  }
+  line(pts,color,width,dash){
+    const c=this.ctx; c.save();
+    if(dash) c.setLineDash(dash);
+    c.strokeStyle=color; c.lineWidth=width||2; c.lineJoin='round'; c.beginPath();
+    let started=false;
+    pts.forEach(p=>{
+      const px=this.X(p[0]), py=this.Y(p[1]);
+      if(!isFinite(py)) return;
+      if(!started){ c.moveTo(px,py); started=true; } else c.lineTo(px,py);
+    });
+    c.stroke(); c.restore(); return this;
+  }
+  hline(y,color,dash){ return this.line([[this.x0,y],[this.x1,y]],color,1.2,dash); }
+  vline(x,color,dash){ const c=this.ctx; c.save(); if(dash)c.setLineDash(dash);
+    c.strokeStyle=color; c.lineWidth=1.2; c.beginPath();
+    c.moveTo(this.X(x),this.pad.t); c.lineTo(this.X(x),this.h-this.pad.b); c.stroke(); c.restore(); return this; }
+  dot(x,y,color,rad){
+    const c=this.ctx; c.fillStyle=color; c.beginPath();
+    c.arc(this.X(x),this.Y(y),rad||4.5,0,7); c.fill();
+    c.strokeStyle='#0c0e13'; c.lineWidth=1.5; c.stroke(); return this;
+  }
+  label(x,y,text,color,dx,dy,align){
+    const c=this.ctx; c.fillStyle=color; c.font='12.5px -apple-system,sans-serif';
+    c.textAlign=align||'left'; c.fillText(text, this.X(x)+(dx||6), this.Y(y)+(dy||-8)); return this;
+  }
+  zone(xa,xb,color){
+    const c=this.ctx; c.fillStyle=color;
+    c.fillRect(this.X(xa),this.pad.t,this.X(xb)-this.X(xa),this.h-this.pad.t-this.pad.b); return this;
+  }
+}
+function ticks(a,b,n){
+  const step=(b-a)/n, out=[];
+  for(let i=0;i<=n;i++) out.push(a+step*i);
+  return out;
+}
+const fmt = (x,d=1) => x.toLocaleString('zh-TW',{maximumFractionDigits:d,minimumFractionDigits:0});
+
+/* ================= §2 可轉債解剖 ================= */
+const p2 = {S:2360, vol:.6, T:5, r:.015, cs:.023};
+const plotCB = new Plot(document.getElementById('cv-cb'));
+const plotDelta = new Plot(document.getElementById('cv-delta'));
+
+function drawS2(){
+  const {S,vol,T,r,cs} = p2;
+  const xa=800, xb=6000;
+  // CB 主圖
+  const pl = plotCB.begin(xa,xb,40,200);
+  pl.zone(xa, KCONV*0.55, 'rgba(136,136,136,.05)');
+  pl.zone(KCONV*1.25, xb, 'rgba(131,193,103,.05)');
+  pl.grid(ticks(1000,6000,5), ticks(50,200,3), x=>fmt(x,0), y=>y);
+  // 區域標籤
+  pl.ctx.fillStyle='#6b7280'; pl.ctx.font='12px sans-serif'; pl.ctx.textAlign='center';
+  pl.ctx.fillText('債券區', pl.X(1250), pl.pad.t+16);
+  pl.ctx.fillText('混合區（本案在這）', pl.X(KCONV*0.9), pl.pad.t+16);
+  pl.ctx.fillText('股票區', pl.X(5400), pl.pad.t+16);
+  const cbPts=[], parPts=[], flPts=[];
+  for(let x=xa;x<=xb;x+=25){
+    const m = cbModel(x,vol,T,r,cs);
+    cbPts.push([x,m.price]); parPts.push([x,m.parity]); flPts.push([x,m.floor]);
+  }
+  pl.line(parPts,'#83C167',1.8,[5,4]);
+  pl.line(flPts,'#777',1.8,[5,4]);
+  pl.hline(MKT,'rgba(252,98,85,.8)',[2,4]);
+  pl.label(xa+80, MKT, '市價 101.5', '#FC6255', 0, -6);
+  pl.line(cbPts,'#58C4DD',2.6);
+  pl.vline(KCONV,'rgba(244,211,69,.35)',[3,4]);
+  pl.label(KCONV, 196, '轉換價 3,418.75', 'rgba(244,211,69,.8)', 6, 0);
+  // Delta 切線
+  const m0 = cbModel(S,vol,T,r,cs);
+  const slope = m0.delta*RATIO; // dCB/dS
+  const tx0=Math.max(xa,S-900), tx1=Math.min(xb,S+900);
+  pl.line([[tx0,m0.price+slope*(tx0-S)],[tx1,m0.price+slope*(tx1-S)]],'#F4D345',2);
+  pl.dot(S,m0.price,'#F4D345',5.5);
+  pl.label(S,m0.price,`Δ = ${(m0.delta*100).toFixed(1)}%`,'#F4D345',10,-10);
+
+  // Delta 副圖
+  const pd = plotDelta.begin(xa,xb,0,1);
+  pd.grid(ticks(1000,6000,5), [0,.25,.5,.75,1], x=>fmt(x,0), y=>(y*100)+'%');
+  const dPts=[];
+  for(let x=xa;x<=xb;x+=25) dPts.push([x, cbModel(x,vol,T,r,cs).delta]);
+  pd.line(dPts,'#58C4DD',2.4);
+  // OVCV 情境點
+  [[2360*0.75,.586],[2360,.672],[2360*1.25,.722]].forEach(p=>pd.dot(p[0],p[1],'#F4D345',5));
+  pd.vline(S,'rgba(244,211,69,.4)',[3,4]);
+  pd.dot(S,m0.delta,'#fff',4);
+
+  // 讀數
+  document.getElementById('ro-parity').textContent = m0.parity.toFixed(2);
+  document.getElementById('ro-cb').textContent = m0.price.toFixed(2);
+  document.getElementById('ro-floor').textContent = m0.floor.toFixed(2);
+  document.getElementById('ro-delta').textContent = (m0.delta*100).toFixed(1)+'%';
+  document.getElementById('ro-gamma').textContent = m0.gammaPct.toFixed(3)+' 點';
+  document.getElementById('ro-vega').textContent = m0.vega.toFixed(3)+' 點';
+  document.getElementById('ro-theta').textContent = m0.theta.toFixed(4)+' 點';
+  const cheap = (m0.price-MKT)/m0.price*100;
+  document.getElementById('ro-cheap').textContent = cheap.toFixed(2)+'%';
+}
+// 綁定拉桿
+function bind(id, key, store, fmtFn, scale, redraw){
+  const el = document.getElementById(id), out = document.getElementById('o-'+id);
+  el.addEventListener('input', ()=>{
+    store[key] = el.value*scale;
+    out.textContent = fmtFn(el.value);
+    redraw();
+  });
+}
+bind('s2-S','S',p2,v=>fmt(+v,0),1,drawS2);
+bind('s2-vol','vol',p2,v=>v+'%',.01,drawS2);
+bind('s2-T','T',p2,v=>(+v).toFixed(1)+' 年',1,drawS2);
+bind('s2-r','r',p2,v=>(+v).toFixed(1)+'%',.01,drawS2);
+bind('s2-cs','cs',p2,v=>(+v).toFixed(1)+'%',.01,drawS2);
+// 圖上拖曳改股價
+(function(){
+  const cv=document.getElementById('cv-cb');
+  let drag=false;
+  const move=e=>{
+    if(!drag) return;
+    const rect=cv.getBoundingClientRect();
+    const px=(e.touches?e.touches[0].clientX:e.clientX)-rect.left;
+    let s=plotCB.invX(px);
+    s=Math.max(800,Math.min(6000,Math.round(s/10)*10));
+    p2.S=s;
+    document.getElementById('s2-S').value=s;
+    document.getElementById('o-s2-S').textContent=fmt(s,0);
+    drawS2();
+  };
+  cv.addEventListener('pointerdown',e=>{drag=true;move(e);});
+  window.addEventListener('pointermove',move);
+  window.addEventListener('pointerup',()=>drag=false);
+})();
+
+/* ================= §3 Delta 避險工作台 ================= */
+const p3 = {face:100, S:2360, vol:.6};
+const S0_3 = 2360, T3 = 5, R3 = .015, CS3 = .023;
+const plotHedge = new Plot(document.getElementById('cv-hedge'));
+
+function drawS3(){
+  const {face,S,vol} = p3;
+  const m0 = cbModel(S0_3,vol,T3,R3,CS3);
+  const d0 = m0.delta;
+  const xa=1400, xb=3600;
+  // points of par 曲線
+  const cbP=[], shP=[], netP=[];
+  let ymin=0,ymax=0;
+  for(let x=xa;x<=xb;x+=10){
+    const m=cbModel(x,vol,T3,R3,CS3);
+    const cb=m.price-m0.price;
+    const sh=-d0*RATIO*(x-S0_3);
+    cbP.push([x,cb]); shP.push([x,sh]); netP.push([x,cb+sh]);
+    ymin=Math.min(ymin,cb,sh); ymax=Math.max(ymax,cb,sh);
+  }
+  const pad=(ymax-ymin)*.08;
+  const pl=plotHedge.begin(xa,xb,ymin-pad,ymax+pad);
+  pl.grid(ticks(1500,3500,4), ticks(Math.ceil((ymin-pad)/10)*10, Math.floor((ymax+pad)/10)*10, 4),
+          x=>fmt(x,0), y=>y.toFixed(0));
+  pl.hline(0,'#555',[2,4]);
+  pl.vline(S0_3,'rgba(255,255,255,.18)',[3,4]);
+  pl.label(S0_3, ymax, '進場 2,360', '#9aa1b2', 6, 4);
+  pl.line(cbP,'#58C4DD',2);
+  pl.line(shP,'#FC6255',2,[6,4]);
+  pl.line(netP,'#83C167',3);
+  const mS=cbModel(S,vol,T3,R3,CS3);
+  const net=(mS.price-m0.price)-d0*RATIO*(S-S0_3);
+  pl.dot(S,net,'#83C167',6);
+  pl.label(S,net,`${net>=0?'+':''}${net.toFixed(2)} 點`,'#83C167',10,-10);
+
+  // 讀數（face 百萬美元）
+  const shares = d0*face*1e6*FX/KCONV;
+  const lots = shares/1000;
+  const shortValTWD = shares*S0_3;
+  const pnlUSD = net/100 * face*1e6;   // 1 點 = 面額的 1%
+  document.getElementById('ro-shares').textContent = fmt(shares,0)+' 股';
+  document.getElementById('ro-lots').textContent = '≈'+fmt(lots,0)+' 張';
+  document.getElementById('ro-shortval').textContent = 'NT$'+fmt(shortValTWD/1e8,1)+' 億';
+  document.getElementById('ro-pnl').textContent = (pnlUSD>=0?'+':'')+'US$'+fmt(pnlUSD/1e3,0)+'K（'+net.toFixed(2)+' 點）';
+}
+bind('s3-face','face',p3,v=>v+'M',1,drawS3);
+bind('s3-S','S',p3,v=>fmt(+v,0),1,drawS3);
+bind('s3-vol','vol',p3,v=>v+'%',.01,drawS3);
+
+/* ================= §4 Gamma 模擬器 ================= */
+const p4 = {rv:.75, iv:.6, days:120};
+const plotPath = new Plot(document.getElementById('cv-sim-path'));
+const plotPnl = new Plot(document.getElementById('cv-sim-pnl'));
+let lastSim = null;
+
+function simulate(rv, iv, days){
+  const dt=1/252, S0=2360, T0=5;
+  let S=S0, cbPrev=cbModel(S0,iv,T0,R3,CS3), pnl=0;
+  const path=[[0,S0]], cum=[[0,0]];
+  let sumR2=0;
+  for(let d=1;d<=days;d++){
+    const z=(Math.random()+Math.random()+Math.random()+Math.random()+Math.random()+Math.random()-3)/Math.sqrt(0.5); // ~N(0,1)
+    const ret=rv*Math.sqrt(dt)*z - rv*rv*dt/2;
+    const Sn=S*Math.exp(ret);
+    sumR2+=Math.log(Sn/S)**2;
+    const m=cbModel(Sn,iv,T0-d*dt,R3,CS3);
+    pnl += (m.price-cbPrev.price) - cbPrev.delta*RATIO*(Sn-S);
+    cbPrev=m; S=Sn;
+    path.push([d,S]); cum.push([d,pnl]);
+  }
+  const realized=Math.sqrt(sumR2/days/dt);
+  return {path,cum,pnl,realized};
+}
+function drawS4(sim){
+  const {rv,iv,days}=p4;
+  if(!sim) sim=simulate(rv,iv,days);
+  lastSim=sim;
+  // 路徑圖
+  let smin=Infinity,smax=-Infinity;
+  sim.path.forEach(p=>{smin=Math.min(smin,p[1]);smax=Math.max(smax,p[1]);});
+  smin=Math.min(smin*0.97, 2200); smax=Math.max(smax*1.03, KCONV*1.02);
+  const pp=plotPath.begin(0,days,smin,smax);
+  pp.grid(ticks(0,days,6), ticks(Math.round(smin/100)*100, Math.round(smax/100)*100, 3), x=>x+'天', y=>fmt(y,0));
+  pp.hline(KCONV,'#666',[4,4]);
+  pp.label(0,KCONV,'轉換價 3,418.75','#888',6,-6);
+  pp.line(sim.path,'#58C4DD',2);
+  // 損益圖
+  let pmin=0,pmax=0;
+  sim.cum.forEach(p=>{pmin=Math.min(pmin,p[1]);pmax=Math.max(pmax,p[1]);});
+  const ppad=Math.max((pmax-pmin)*.15, .2);
+  const pq=plotPnl.begin(0,days,pmin-ppad,pmax+ppad);
+  pq.grid(ticks(0,days,6), ticks(pmin-ppad,pmax+ppad,4), x=>x+'天', y=>y.toFixed(1));
+  pq.hline(0,'#555',[2,4]);
+  pq.line(sim.cum, sim.pnl>=0?'#83C167':'#FC6255', 2.5);
+  // 讀數
+  document.getElementById('ro-sim-rv').textContent=(sim.realized*100).toFixed(1)+'%';
+  const el=document.getElementById('ro-sim-pnl');
+  el.textContent=(sim.pnl>=0?'+':'')+sim.pnl.toFixed(2)+' 點';
+  el.className=sim.pnl>=0?'c-green':'c-red';
+  const v=document.getElementById('ro-sim-verdict');
+  if(sim.realized>p4.iv){ v.textContent='實現波動 > 隱含波動 → Gamma 收益勝過 Theta'; v.className='c-green'; }
+  else { v.textContent='實現波動 < 隱含波動 → Theta 折耗勝出'; v.className='c-red'; }
+}
+bind('s4-rv','rv',p4,v=>v+'%',.01,()=>drawS4());
+bind('s4-iv','iv',p4,v=>v+'%',.01,()=>drawS4());
+bind('s4-days','days',p4,v=>v+' 天',1,()=>drawS4());
+document.getElementById('s4-run').addEventListener('click',()=>drawS4());
+document.getElementById('s4-run20').addEventListener('click',()=>{
+  let best=null, sum=0;
+  for(let i=0;i<20;i++){ const s=simulate(p4.rv,p4.iv,p4.days); sum+=s.pnl; if(!best)best=s; }
+  drawS4(best);
+  const el=document.getElementById('ro-sim-pnl');
+  el.textContent=(sum/20>=0?'+':'')+(sum/20).toFixed(2)+' 點（20 次平均）';
+  el.className=sum/20>=0?'c-green':'c-red';
+});
+
+/* ================= §5 策略實驗室 ================= */
+const W5=.10; // 履約價間距 10%
+const STRATS={
+  longCall:{name:'Long Call 買進買權', legs:K=>[{t:1,q:1,K}],
+    d:'最基本的看多策略：付權利金，買上漲的權利。Δ 正、Γ 正、ν 正、Θ 負——花時間價值賭方向與波動。ECB 裡的「轉換權」本質上就是一張長天期買權。'},
+  longPut:{name:'Long Put 買進賣權', legs:K=>[{t:-1,q:1,K}],
+    d:'看空或避險：付權利金買下跌保護。Δ 負、Γ 正、ν 正、Θ 負。'},
+  shortCall:{name:'Short Call 賣出買權', legs:K=>[{t:1,q:-1,K}],
+    d:'收權利金、賭不會大漲。Θ 正（每天收時間財）但 Γ 負——大漲時損失無上限，是「撿鋼板」策略。'},
+  shortPut:{name:'Short Put 賣出賣權', legs:K=>[{t:-1,q:-1,K}],
+    d:'收權利金、賭不會大跌。常被當「願意在低價接股票」的策略，但 Γ 負、崩盤時損失巨大。'},
+  coveredCall:{name:'Covered Call 掩護性買權', legs:K=>[{t:0,q:1},{t:1,q:-1,K}],
+    d:'持有現股 + 賣出買權收租。犧牲大漲的上檔，換取每月的時間價值收入。Δ 約 0.3–0.7、Θ 正。'},
+  protectivePut:{name:'Protective Put 保護性賣權', legs:K=>[{t:0,q:1},{t:-1,q:1,K}],
+    d:'持有現股 + 買賣權保險。損益型態與 Long Call 等價（Put-Call Parity 的直覺展示）。'},
+  bullSpread:{name:'Bull Call Spread 多頭價差', legs:K=>[{t:1,q:1,K},{t:1,q:-1,K:K*(1+W5)}],
+    d:'買低履約價買權、賣高履約價買權：壓低成本的溫和看多，獲利與損失皆有上限。'},
+  bearSpread:{name:'Bear Put Spread 空頭價差', legs:K=>[{t:-1,q:1,K},{t:-1,q:-1,K:K*(1-W5)}],
+    d:'買高履約價賣權、賣低履約價賣權：成本可控的溫和看空。'},
+  straddle:{name:'Long Straddle 買進跨式', legs:K=>[{t:1,q:1,K},{t:-1,q:1,K}],
+    d:'同時買 Call + Put：不賭方向、只賭「會大動」。Γ 與 ν 最大化、Θ 負很重——純粹的多波動率。Delta 避險後的可轉債套利，損益型態正像一個「打了折的 Straddle」。'},
+  strangle:{name:'Long Strangle 買進勒式', legs:K=>[{t:1,q:1,K:K*(1+W5)},{t:-1,q:1,K:K*(1-W5)}],
+    d:'買價外 Call + 價外 Put：比跨式便宜，但需要更大的波動才開始獲利。'},
+  butterfly:{name:'Long Butterfly 蝶式', legs:K=>[{t:1,q:1,K:K*(1-W5)},{t:1,q:-2,K},{t:1,q:1,K:K*(1+W5)}],
+    d:'賭股價到期時「停在中間」：Θ 正、Γ 負（在中心附近）、成本低。是賣波動率的精準工具。'},
+  ironCondor:{name:'Iron Condor 鐵兀鷹', legs:K=>[{t:-1,q:1,K:K*(1-2*W5)},{t:-1,q:-1,K:K*(1-W5)},{t:1,q:-1,K:K*(1+W5)},{t:1,q:1,K:K*(1+2*W5)}],
+    d:'賣出一個區間（短勒式）+ 買兩翼保護：賭股價待在區間內，收 Θ、限制尾部風險。'},
+  riskReversal:{name:'Risk Reversal 風險逆轉', legs:K=>[{t:1,q:1,K:K*(1+W5)},{t:-1,q:-1,K:K*(1-W5)}],
+    d:'買價外 Call、賣價外 Put：用收到的權利金補貼看多部位，常近乎零成本，但下檔風險如同持股。'},
+  cbArb:{name:'★ 可轉債套利（本案）：Long CB + Short Δ 股', legs:null,
+    d:'買進便宜 9.5% 的群聯 ECB、放空 68.3% Delta 的現股。圖中曲線（單位：points of par）顯示：方向已中性，剩下開口向上的 Gamma 微笑 + 一段便宜度安全墊。賺便宜度收斂、Gamma、Vega；付融資、借券費、股利（6/30 除息 17 元）。'}
+};
+const p5={S:2360,K:2400,vol:.6,T:90,strat:'cbArb'};
+const sel=document.getElementById('s5-strat');
+Object.entries(STRATS).forEach(([k,v])=>{
+  const o=document.createElement('option'); o.value=k; o.textContent=v.name; sel.appendChild(o);
+});
+sel.value=p5.strat;
+const plotStrat=new Plot(document.getElementById('cv-strat'));
+
+function legVal(leg,S,vol,T,r){
+  if(leg.t===0) return {price:S, delta:1, gamma:0, vega:0, theta:0};
+  return bs(S,leg.K,r,vol,T,leg.t);
+}
+function drawS5(){
+  const {S,K,vol,strat}=p5; const T=p5.T/365, r=.015;
+  const st=STRATS[strat];
+  document.getElementById('s5-desc').textContent=st.d;
+  const xa=S*0.45, xb=S*1.6;
+  let expiry=[], today=[], prem=0, g={delta:0,gamma:0,vega:0,theta:0};
+
+  if(strat==='cbArb'){
+    const Tcb=5, m0=cbModel(S,vol,Tcb,r,CS3);
+    const mkt=m0.price*(1-0.0956); // 以便宜度 9.56% 買進
+    for(let x=xa;x<=xb;x+=(xb-xa)/300){
+      const m=cbModel(x,vol,Tcb,r,CS3);
+      const v=(m.price-mkt)-m0.delta*RATIO*(x-S);
+      today.push([x,v]);
+      const par=x*RATIO, intrinsic=Math.max(par,cbModel(x,0.0001,0.0001,r,CS3).floor);
+      expiry.push([x,(intrinsic-mkt)-m0.delta*RATIO*(x-S)]);
+    }
+    prem=mkt;
+    g.delta=0; g.gamma=m0.gammaPct; g.vega=m0.vega; g.theta=m0.theta;
+    document.getElementById('ro-s5-prem').textContent='以 '+mkt.toFixed(1)+' 點買進（模型價 '+m0.price.toFixed(1)+'）';
+    const cur=today.length?today[Math.round((S-xa)/(xb-xa)*(today.length-1))][1]:0;
+    document.getElementById('ro-s5-pnl').textContent='+'+ (m0.price-mkt).toFixed(2)+' 點（若便宜度立即收斂）';
+  } else {
+    const legs=st.legs(K);
+    legs.forEach(l=>{ prem += l.q*legVal(l,S,vol,T,r).price * (l.t===0?0:1); }); // 股票腿成本以進場價計，不算權利金
+    for(let x=xa;x<=xb;x+=(xb-xa)/300){
+      let pe=0, pt=0;
+      legs.forEach(l=>{
+        if(l.t===0){ pe+=l.q*(x-S); pt+=l.q*(x-S); }
+        else{
+          pe+=l.q*(Math.max(l.t*(x-l.K),0));
+          pt+=l.q*bs(x,l.K,r,vol,T,l.t).price;
+        }
+      });
+      expiry.push([x,pe-prem]); today.push([x,pt-prem]);
+    }
+    legs.forEach(l=>{
+      const v=legVal(l,S,vol,T,r);
+      g.delta+=l.q*v.delta; g.gamma+=l.q*v.gamma; g.vega+=l.q*v.vega; g.theta+=l.q*v.theta;
+    });
+    document.getElementById('ro-s5-prem').textContent=(prem>=0?'付出 ':'收到 ')+'NT$'+fmt(Math.abs(prem),0)+'／股';
+    let pt0=0;
+    st.legs(K).forEach(l=>{ pt0 += l.t===0?0:l.q*bs(S,l.K,r,vol,T,l.t).price; });
+    document.getElementById('ro-s5-pnl').textContent='NT$'+fmt(pt0-prem,0)+'／股';
+  }
+
+  // 繪圖
+  let ymin=Infinity,ymax=-Infinity;
+  expiry.concat(today).forEach(p=>{ymin=Math.min(ymin,p[1]);ymax=Math.max(ymax,p[1]);});
+  if(ymax-ymin<1e-6){ymax=1;ymin=-1;}
+  const pad=(ymax-ymin)*.1;
+  const pl=plotStrat.begin(xa,xb,ymin-pad,ymax+pad);
+  const unit = strat==='cbArb'?'點':'';
+  pl.grid(ticks(Math.ceil(xa/500)*500, Math.floor(xb/500)*500, 4), ticks(ymin-pad,ymax+pad,4),
+    x=>fmt(x,0), y=>fmt(y, Math.abs(ymax)<20?1:0));
+  pl.hline(0,'#555',[2,4]);
+  pl.vline(S,'rgba(252,98,85,.55)',[3,4]);
+  pl.label(S,ymax,'目前股價','#FC6255',6,2);
+  if(strat!=='cbArb'){ pl.vline(K,'rgba(255,255,255,.12)',[3,4]); pl.label(K,ymin,'K','#777',4,-4); }
+  else { pl.vline(KCONV,'rgba(244,211,69,.3)',[3,4]); pl.label(KCONV,ymin,'轉換價','#F4D345',4,-4); }
+  if(strat==='cbArb'){
+    pl.line(expiry,'rgba(244,211,69,.45)',1.6,[6,5]);
+    pl.label(S*0.5, expiry[Math.round(expiry.length*0.08)][1], '對照：若 5 年從不再平衡（別這樣做）', 'rgba(244,211,69,.7)', 0, -8);
+  } else {
+    pl.line(expiry,'#F4D345',2.2);
+  }
+  pl.line(today,'#58C4DD',2.6);
+
+  let mx=-Infinity,mn=Infinity;
+  expiry.forEach(p=>{mx=Math.max(mx,p[1]);mn=Math.min(mn,p[1]);});
+  document.getElementById('ro-s5-maxmin').textContent=
+    (strat==='cbArb'?fmt(mx,1)+' / '+fmt(mn,1)+' 點':'NT$'+fmt(mx,0)+' / NT$'+fmt(mn,0));
+
+  // 希臘字母面板
+  const show=(id,val,dec,maxAbs,barId)=>{
+    document.getElementById(id).textContent=(val>=0?'+':'')+val.toFixed(dec);
+    const b=document.getElementById(barId), pct=Math.min(Math.abs(val)/maxAbs,1)*48;
+    if(val>=0){ b.style.left='50%'; b.style.width=pct+'%'; }
+    else { b.style.left=(50-pct)+'%'; b.style.width=pct+'%'; }
+  };
+  if(strat==='cbArb'){
+    show('g-delta',0,2,1,'gb-delta');
+    show('g-gamma',g.gamma,3,1,'gb-gamma');
+    show('g-vega',g.vega,3,1,'gb-vega');
+    show('g-theta',g.theta,4,.05,'gb-theta');
+  } else {
+    show('g-delta',g.delta,2,1.5,'gb-delta');
+    show('g-gamma',g.gamma*1000,2,3,'gb-gamma'); // ×1000 顯示
+    show('g-vega',g.vega,1,15,'gb-vega');
+    show('g-theta',g.theta,1,15,'gb-theta');
+  }
+}
+sel.addEventListener('change',()=>{p5.strat=sel.value;drawS5();});
+bind('s5-S','S',p5,v=>fmt(+v,0),1,drawS5);
+bind('s5-K','K',p5,v=>fmt(+v,0),1,drawS5);
+bind('s5-vol','vol',p5,v=>v+'%',.01,drawS5);
+bind('s5-T','T',p5,v=>v+' 天',1,drawS5);
+
+/* ================= 初始化與 resize ================= */
+function drawAll(){ drawS2(); drawS3(); drawS4(lastSim); drawS5(); }
+window.addEventListener('resize',()=>{ clearTimeout(window.__rt); window.__rt=setTimeout(drawAll,150); });
+drawS2(); drawS3(); drawS4(); drawS5();
+</script>
+</body>
+</html>
